@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Stinger Minaki</title>
+<!-- Source de la transition Stinger. render(t) dessine l'image au temps t (0 à 1 seconde). -->
+<style>
+  :root { --ink:#15130f; --paper:#efe8dc; --shu:#e8513b; --ink-rgb:239,232,220; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
+  .panel{position:absolute;top:-40px;left:-360px;width:2640px;height:1160px;will-change:transform}
+  .orange{background:var(--shu)}
+  .paper{background:var(--paper)}
+  .ink{background:var(--ink);overflow:hidden}
+  .ink::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle,rgba(var(--ink-rgb),1) 2.1px,transparent 2.6px);
+    background-size:12px 12px;opacity:.13;
+    -webkit-mask-image:radial-gradient(circle at 78% 12%,#000 0%,transparent 34%);
+            mask-image:radial-gradient(circle at 78% 12%,#000 0%,transparent 34%)}
+  .ink::after{content:"";position:absolute;left:360px;right:360px;bottom:120px;height:2px;
+    background:rgba(var(--ink-rgb),.18)}
+  .contenu{position:absolute;left:360px;top:40px;width:1920px;height:1080px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:var(--paper)}
+  .bar{width:90px;height:8px;background:var(--shu)}
+  .jp{font-family:"IPAGothic","Yu Gothic","Meiryo",sans-serif;font-weight:700;font-size:180px;letter-spacing:.18em;
+      margin-left:.18em;line-height:1}
+  .lat{font-family:"Bahnschrift","DejaVu Sans","Segoe UI",sans-serif;font-weight:700;font-size:46px;letter-spacing:.6em;
+      margin-left:.6em;color:rgba(var(--ink-rgb),.7)}
+  .lat b{color:var(--shu);font-weight:700}
+</style></head>
+<body>
+  <div class="panel orange" id="p1"></div>
+  <div class="panel paper"  id="p2"></div>
+  <div class="panel ink"    id="p3">
+    <div class="contenu" id="c">
+      <span class="bar" id="bar"></span>
+      <span class="jp" id="jp">ミナキ</span>
+      <span class="lat" id="lat">MINAKI<b>_</b>TV</span>
+    </div>
+  </div>
+<script>
+  const W = 2700, SKEW = -14;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const outQ = p => 1 - Math.pow(1 - p, 4);   // arrivée qui freine
+  const inQ  = p => Math.pow(p, 4);           // départ qui accélère
+  // [début entrée, fin entrée, début sortie, fin sortie] en secondes
+  const P = { p1:[0.00,0.30,0.70,1.00], p2:[0.04,0.34,0.66,0.96], p3:[0.08,0.38,0.62,0.92] };
+  function x(t,[a,b,c,d]){
+    if (t < b) return W * (1 - outQ(clamp((t-a)/(b-a))));
+    if (t < c) return 0;
+    return -W * inQ(clamp((t-c)/(d-c)));
+  }
+  window.render = t => {
+    for (const id in P) document.getElementById(id).style.transform =
+      `translateX(${x(t,P[id])}px) skewX(${SKEW}deg)`;
+    // le contenu reste droit dans le panneau penché
+    document.getElementById("c").style.transform = `skewX(${-SKEW}deg)`;
+    const a = outQ(clamp((t-0.30)/0.16));
+    document.getElementById("bar").style.transform = `scaleX(${a})`;
+    document.getElementById("jp").style.cssText  = `opacity:${a};transform:translateY(${(1-a)*30}px)`;
+    const b = outQ(clamp((t-0.36)/0.16));
+    document.getElementById("lat").style.cssText = `opacity:${b};transform:translateY(${(1-b)*20}px)`;
+  };
+  render(0);
+</script></body></html>
